@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Mesa Radiônica</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="painel no-print">
+      <div class="painel-topo">
+        <h1>Estúdio de Relatórios</h1>
+        <p>Preencha a sessão, reveja os gráficos e transfira o PDF em A4.</p>
+      </div>
+
+      <div class="grupo">
+        <label for="marca">Nome da Marca / Espaço (opcional)</label>
+        <input id="marca" type="text" value="" placeholder="Deixe em branco por enquanto" />
+      </div>
+
+      <div class="grade-2">
+        <div class="grupo">
+          <label for="logoInput">Logo (opcional)</label>
+          <input id="logoInput" type="file" accept="image/*" />
+        </div>
+        <div class="grupo">
+          <label for="iconeMesaInput">Símbolo da mesa (opcional)</label>
+          <input id="iconeMesaInput" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="grade-2">
+        <div class="grupo">
+          <label for="mesa">Mesa Radiónica</label>
+          <select id="mesa">
+            <option value="São Miguel Arcanjo">São Miguel Arcanjo</option>
+            <option value="Ganesha">Ganesha</option>
+            <option value="Saint Germain">Saint Germain</option>
+            <option value="Seu Zé Pelintra">Seu Zé Pelintra</option>
+          </select>
+        </div>
+        <div class="grupo">
+          <label for="modalidade">Modalidade</label>
+          <select id="modalidade">
+            <option value="Personalizada (Online)">Personalizada (Online)</option>
+            <option value="Coletiva">Coletiva</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grade-2">
+        <div class="grupo">
+          <label for="dataSessao">Data</label>
+          <input id="dataSessao" type="date" />
+        </div>
+        <div class="grupo">
+          <label for="cliente">Consulente / Intenção</label>
+          <input id="cliente" type="text" placeholder="Ex.: Ana / Prosperidade" />
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label for="oracaoInicial">Oração Inicial (resumo/foco)</label>
+        <textarea id="oracaoInicial">Consagração, proteção e abertura de caminhos (oração completa enviada em áudio/vídeo).</textarea>
+      </div>
+
+      <div class="grupo">
+        <label for="temas">Temas Trabalhados</label>
+        <textarea id="temas">Limpeza energética, clareza mental, prosperidade e alinhamento emocional.</textarea>
+      </div>
+
+      <div class="grupo">
+        <label for="graficos">Gráficos Radiónicos e Justificativa</label>
+        <textarea id="graficos">Desimpregnador (limpeza profunda); Compensador André Philip (equilíbrio); Turbilhão (ativação).</textarea>
+      </div>
+
+      <div class="grade-2">
+        <div class="grupo">
+          <label for="antes">% Antes</label>
+          <input id="antes" type="number" min="0" max="100" value="42" />
+        </div>
+        <div class="grupo">
+          <label for="depois">% Depois</label>
+          <input id="depois" type="number" min="0" max="100" value="88" />
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label for="motivoAntes">Porque esse % antes?</label>
+        <input id="motivoAntes" type="text" placeholder="Ex.: Sobrecarga, estagnação e cansaço." />
+      </div>
+
+      <div class="grupo">
+        <label for="motivoDepois">Porque esse % depois?</label>
+        <input id="motivoDepois" type="text" placeholder="Ex.: Campo limpo, foco retomado e fluxo ativo." />
+      </div>
+
+      <div class="grupo">
+        <label for="chakrasDados">Níveis dos Chakras após sessão (0–100)</label>
+        <input id="chakrasDados" type="text" value="Base:75, Sacral:80, Plexo:85, Cardíaco:90, Laríngeo:82, Frontal:86, Coronário:92" />
+        <small class="dica">Ordem: Base, Sacral, Plexo, Cardíaco, Laríngeo, Frontal, Coronário.</small>
+      </div>
+
+      <div class="grupo">
+        <label for="oracaoFinal">Encerramento / Oração Final (resumo)</label>
+        <textarea id="oracaoFinal">Gratidão pelo movimento realizado. Selamento e oração final na gravação.</textarea>
+      </div>
+
+      <div class="grupo">
+        <label for="videoRef">Áudio / Vídeo complementar</label>
+        <input id="videoRef" type="text" placeholder="Ex.: Vídeo da mesa + áudio explicativo enviados no WhatsApp" />
+      </div>
+
+      <div class="acoes">
+        <button id="btnPdf" class="btn-ouro" type="button">Baixar PDF (A4)</button>
+        <button id="btnWhats" class="btn-roxo" type="button">Copiar WhatsApp</button>
+        <button id="btnPrint" class="btn-claro" type="button">Imprimir / PDF Nativo</button>
+      </div>
+      <div id="status" class="status"></div>
+    </aside>
+
+    <main class="preview-wrap">
+      <article id="relatorio" class="folha-a4">
+        <header class="topo-doc">
+          <div class="identidade">
+            <img id="outLogo" class="logo oculto" alt="Logo" />
+            <div>
+              <div id="outMarca" class="marca-nome">Relatório de Mesa Radiónica</div>
+              <div class="marca-sub">Radiestesia &amp; Mesa Radiónica</div>
+            </div>
+          </div>
+          <div class="lado-direito">
+            <img id="outIconeMesa" class="icone-mesa oculto" alt="Símbolo da mesa" />
+            <span id="outMesa" class="badge-mesa">São Miguel Arcanjo</span>
+          </div>
+        </header>
+
+        <section class="faixa-meta">
+          <div><strong>Modalidade</strong><span id="outModalidade"></span></div>
+          <div><strong>Data</strong><span id="outData"></span></div>
+          <div><strong>Consulente / Intenção</strong><span id="outCliente"></span></div>
+        </section>
+
+        <section class="bloco">
+          <h2>1. Oração Inicial &amp; Consagração</h2>
+          <p id="outOracaoInicial"></p>
+        </section>
+
+        <section class="bloco">
+          <h2>2. Temas &amp; Direcionamento</h2>
+          <p id="outTemas"></p>
+        </section>
+
+        <section class="bloco">
+          <h2>3. Gráficos Radiónicos Utilizados</h2>
+          <p id="outGraficos"></p>
+        </section>
+
+        <section class="bloco">
+          <div class="cab-grafico">
+            <h2>4. Leitura Energética (Antes × Depois)</h2>
+            <span id="outDelta" class="delta-pill">+46 pp</span>
+          </div>
+
+          <div class="cards-energia">
+            <div class="card-energia">
+              <span class="rotulo">Antes</span>
+              <strong id="outAntes" class="valor">42%</strong>
+              <p id="outMotivoAntes" class="motivo"></p>
+            </div>
+            <div class="card-energia destaque">
+              <span class="rotulo">Depois</span>
+              <strong id="outDepois" class="valor">88%</strong>
+              <p id="outMotivoDepois" class="motivo"></p>
+            </div>
+          </div>
+
+          <div class="grafico-box">
+            <svg id="svgComparativo" viewBox="0 0 680 128" width="680" height="128" role="img" aria-label="Gráfico comparativo antes e depois"></svg>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2>5. Mapa de Chakras (Pós-Sessão)</h2>
+          <div class="grafico-box">
+            <svg id="svgChakras" viewBox="0 0 680 196" width="680" height="196" role="img" aria-label="Gráfico de chakras"></svg>
+            <div id="legendaChakras" class="legenda-chakras"></div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2>6. Encerramento &amp; Entrega Híbrida</h2>
+          <p id="outOracaoFinal"></p>
+          <p class="midia-linha"><strong>Áudio / Vídeo:</strong> <span id="outVideo"></span></p>
+        </section>
+
+        <footer class="rodape-doc">
+          <span id="outAssinaturaTexto">Gratidão pela confiança no atendimento.</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+      
