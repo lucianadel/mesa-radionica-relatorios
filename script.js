@@ -6,19 +6,26 @@ const CORES_MESA = {
 };
 
 const CHAKRAS_CONFIG = [
-  { nome: "Base", cor: "#c62828", fundo: "#fdeaea" },
-  { nome: "Sacral", cor: "#ef6c00", fundo: "#fff3e6" },
-  { nome: "Plexo", cor: "#d4a017", fundo: "#fffbe6" },
-  { nome: "Cardíaco", cor: "#2e7d32", fundo: "#ebf7ed" },
-  { nome: "Laríngeo", cor: "#0288d1", fundo: "#e6f5fc" },
-  { nome: "Frontal", cor: "#3949ab", fundo: "#eceefa" },
-  { nome: "Coronário", cor: "#7b1fa2", fundo: "#f6eafc" }
+  { id: "base", nome: "Base", cor: "#c62828", fundo: "#fdeaea", padrao: 75, ativo: true },
+  { id: "sacral", nome: "Sacral", cor: "#ef6c00", fundo: "#fff3e6", padrao: 80, ativo: true },
+  { id: "plexo", nome: "Plexo", cor: "#d4a017", fundo: "#fffbe6", padrao: 85, ativo: true },
+  { id: "cardiaco", nome: "Cardíaco", cor: "#2e7d32", fundo: "#ebf7ed", padrao: 90, ativo: true },
+  { id: "laringeo", nome: "Laríngeo", cor: "#0288d1", fundo: "#e6f5fc", padrao: 82, ativo: true },
+  { id: "frontal", nome: "Frontal", cor: "#3949ab", fundo: "#eceefa", padrao: 86, ativo: true },
+  { id: "coronario", nome: "Coronário", cor: "#7b1fa2", fundo: "#f6eafc", padrao: 92, ativo: true }
 ];
+
+const estadoChakras = CHAKRAS_CONFIG.map((c) => ({
+  ...c,
+  valor: c.padrao
+}));
 
 const $ = (id) => document.getElementById(id);
 
 function clamp(n, min, max) {
-  return Math.max(min, Math.min(max, n));
+  const num = Number(n);
+  if (!Number.isFinite(num)) return min;
+  return Math.max(min, Math.min(max, Math.round(num)));
 }
 
 function formatarData(iso) {
@@ -28,8 +35,9 @@ function formatarData(iso) {
 }
 
 function carregarImagem(inputId, imgId) {
-  const file = $(inputId).files?.[0];
+  const file = $(inputId)?.files?.[0];
   const img = $(imgId);
+  if (!img) return;
   if (!file) {
     img.src = "";
     img.classList.add("oculto");
@@ -43,20 +51,84 @@ function carregarImagem(inputId, imgId) {
   reader.readAsDataURL(file);
 }
 
-function parseChakras(texto) {
-  const partes = texto.split(",").map((s) => s.trim()).filter(Boolean);
-  return CHAKRAS_CONFIG.map((cfg, i) => {
-    const raw = partes[i] || "";
-    const num = Number((raw.split(":")[1] ?? raw).replace(/[^\d.]/g, ""));
-    return {
-      ...cfg,
-      valor: Number.isFinite(num) && raw ? clamp(num, 0, 100) : 75
-    };
+function montarControlesChakras() {
+  const container = $("chakrasControles");
+  if (!container) return;
+
+  container.innerHTML = estadoChakras.map((c) => `
+    <div class="chakra-item ${c.ativo ? "" : "inativo"}" data-chakra-row="${c.id}">
+      <label class="chakra-check">
+        <input type="checkbox" class="chakra-toggle" data-id="${c.id}" ${c.ativo ? "checked" : ""} />
+        <span class="legenda-dot" style="background:${c.cor}"></span>
+        <span>${c.nome}</span>
+      </label>
+      <div class="chakra-valores">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="${c.valor}"
+          data-id="${c.id}"
+          class="chakra-range"
+          ${c.ativo ? "" : "disabled"}
+        />
+        <input
+          type="number"
+          min="0"
+          max="100"
+          value="${c.valor}"
+          data-id="${c.id}"
+          class="chakra-num"
+          ${c.ativo ? "" : "disabled"}
+        />
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll(".chakra-toggle").forEach((chk) => {
+    chk.addEventListener("change", (e) => {
+      const id = e.target.dataset.id;
+      const item = estadoChakras.find((c) => c.id === id);
+      if (!item) return;
+      item.ativo = e.target.checked;
+
+      const row = container.querySelector(`[data-chakra-row="${id}"]`);
+      if (row) {
+        row.classList.toggle("inativo", !item.ativo);
+        row.querySelector(".chakra-range").disabled = !item.ativo;
+        row.querySelector(".chakra-num").disabled = !item.ativo;
+      }
+      atualizar();
+    });
   });
+
+  container.querySelectorAll(".chakra-range, .chakra-num").forEach((inp) => {
+    inp.addEventListener("input", (e) => {
+      const id = e.target.dataset.id;
+      const item = estadoChakras.find((c) => c.id === id);
+      if (!item) return;
+
+      const valor = clamp(e.target.value, 0, 100);
+      item.valor = valor;
+
+      const row = container.querySelector(`[data-chakra-row="${id}"]`);
+      if (row) {
+        row.querySelector(".chakra-range").value = valor;
+        row.querySelector(".chakra-num").value = valor;
+      }
+      atualizar();
+    });
+  });
+}
+
+function obterChakrasAtivos() {
+  return estadoChakras.filter((c) => c.ativo);
 }
 
 function renderComparativo(antes, depois, cor) {
   const svg = $("svgComparativo");
+  if (!svg) return;
+
   const wAntes = (antes / 100) * 500;
   const wDepois = (depois / 100) * 500;
 
@@ -74,25 +146,43 @@ function renderComparativo(antes, depois, cor) {
 }
 
 function renderChakras(lista) {
+  const bloco = $("blocoChakras");
   const svg = $("svgChakras");
-  const barW = 66;
-  const gap = 28;
+  const legenda = $("legendaChakras");
+  if (!bloco || !svg || !legenda) return;
+
+  if (!lista.length) {
+    bloco.classList.add("oculto");
+    svg.innerHTML = "";
+    legenda.innerHTML = "";
+    return;
+  }
+
+  bloco.classList.remove("oculto");
+
+  const totalW = 648;
+  const qtd = lista.length;
+  const gap = qtd === 1 ? 0 : Math.min(28, Math.max(12, Math.floor(180 / qtd)));
+  const barW = Math.max(46, Math.min(76, Math.floor((totalW - gap * (qtd - 1)) / qtd)));
+  const larguraUsada = qtd * barW + (qtd - 1) * gap;
+  const inicioX = Math.max(16, (680 - larguraUsada) / 2);
+
   const baseY = 158;
   const maxH = 126;
 
   svg.innerHTML = lista.map((c, idx) => {
-    const x = 16 + idx * (barW + gap);
+    const x = inicioX + idx * (barW + gap);
     const h = (c.valor / 100) * maxH;
     const y = baseY - h;
     return `
       <rect x="${x}" y="${baseY - maxH}" width="${barW}" height="${maxH}" rx="9" fill="${c.fundo}" />
       <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="9" fill="${c.cor}" />
-      <text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="${c.cor}">${c.valor}%</text>
+      <text x="${x + barW / 2}" y="${Math.max(16, y - 8)}" text-anchor="middle" font-size="12" font-weight="800" fill="${c.cor}">${c.valor}%</text>
       <text x="${x + barW / 2}" y="${baseY + 24}" text-anchor="middle" font-size="12" font-weight="700" fill="#3a334a">${c.nome}</text>
     `;
   }).join("");
 
-  $("legendaChakras").innerHTML = lista.map((c) => `
+  legenda.innerHTML = lista.map((c) => `
     <span class="legenda-item">
       <span class="legenda-dot" style="background:${c.cor}"></span>
       ${c.nome}: ${c.valor}%
@@ -106,11 +196,10 @@ function atualizar() {
   document.documentElement.style.setProperty("--mesa", cor);
 
   const marca = $("marca").value.trim();
-  const antes = clamp(Number($("antes").value || 0), 0, 100);
-  const depois = clamp(Number($("depois").value || 0), 0, 100);
-  const delta = depois - antes;
+  const antes = clamp($("antes").value, 0, 100);
+  const depois = clamp($("depois").value, 0, 100);
 
-  $("outMarca").textContent = marca || "Relatório de Mesa Radiónica";
+  $("outMarca").textContent = marca || "Relatório de Mesa Radiônica";
   $("outAssinaturaTexto").textContent = marca
     ? `Gratidão pela confiança no trabalho de ${marca}.`
     : "Gratidão pela confiança no atendimento.";
@@ -125,7 +214,6 @@ function atualizar() {
 
   $("outAntes").textContent = `${antes}%`;
   $("outDepois").textContent = `${depois}%`;
-  $("outDelta").textContent = `${delta >= 0 ? "+" : ""}${delta} pp`;
   $("outMotivoAntes").textContent = $("motivoAntes").value.trim() || "Leitura inicial registada antes do alinhamento.";
   $("outMotivoDepois").textContent = $("motivoDepois").value.trim() || "Resposta energética após os comandos.";
 
@@ -133,7 +221,7 @@ function atualizar() {
   $("outVideo").textContent = $("videoRef").value.trim() || "Áudio/vídeo encaminhado separadamente no WhatsApp.";
 
   renderComparativo(antes, depois, cor);
-  renderChakras(parseChakras($("chakrasDados").value));
+  renderChakras(obterChakrasAtivos());
 }
 
 async function baixarPdfA4() {
@@ -202,19 +290,43 @@ async function baixarPdfA4() {
   }
 }
 
-$("logoInput").addEventListener("change", () => carregarImagem("logoInput", "outLogo"));
-$("iconeMesaInput").addEventListener("change", () => carregarImagem("iconeMesaInput", "outIconeMesa"));
-$("btnPdf").addEventListener("click", baixarPdfA4);
-$("btnPrint").addEventListener("click", () => { atualizar(); window.print(); });
+$("btnTodosChakras")?.addEventListener("click", () => {
+  estadoChakras.forEach((c) => { c.ativo = true; });
+  montarControlesChakras();
+  atualizar();
+});
 
-$("btnWhats").addEventListener("click", async () => {
+$("btnLimparChakras")?.addEventListener("click", () => {
+  estadoChakras.forEach((c) => { c.ativo = false; });
+  montarControlesChakras();
+  atualizar();
+});
+
+$("btnZerarChakras")?.addEventListener("click", () => {
+  estadoChakras.forEach((c) => { c.valor = 0; });
+  montarControlesChakras();
+  atualizar();
+});
+
+$("logoInput")?.addEventListener("change", () => carregarImagem("logoInput", "outLogo"));
+$("iconeMesaInput")?.addEventListener("change", () => carregarImagem("iconeMesaInput", "outIconeMesa"));
+$("btnPdf")?.addEventListener("click", baixarPdfA4);
+$("btnPrint")?.addEventListener("click", () => { atualizar(); window.print(); });
+
+$("btnWhats")?.addEventListener("click", async () => {
   atualizar();
   const marca = $("marca").value.trim();
   const tituloWhats = marca ? `*${marca}* — Mesa *${$("mesa").value}*` : `Mesa *${$("mesa").value}*`;
+  const ativos = obterChakrasAtivos();
+  const linhaChakras = ativos.length
+    ? `Chakras: ${ativos.map((c) => `${c.nome} ${c.valor}%`).join(" | ")}`
+    : "Chakras: não destacados nesta sessão";
+
   const texto = [
     tituloWhats,
     `Data: ${$("outData").textContent} | ${$("modalidade").value}`,
     `Energia: ${$("outAntes").textContent} (${$("outMotivoAntes").textContent}) → ${$("outDepois").textContent} (${$("outMotivoDepois").textContent})`,
+    linhaChakras,
     `Gráficos: ${$("outGraficos").textContent}`,
     `Áudio/Vídeo: ${$("outVideo").textContent}`
   ].join("\n");
@@ -228,9 +340,10 @@ $("btnWhats").addEventListener("click", async () => {
 });
 
 $("dataSessao").value = new Date().toISOString().slice(0, 10);
-document.querySelectorAll("input:not([type='file']), select, textarea").forEach((el) => {
+document.querySelectorAll("input:not([type='file']):not(.chakra-toggle):not(.chakra-range):not(.chakra-num), select, textarea").forEach((el) => {
   el.addEventListener("input", atualizar);
   el.addEventListener("change", atualizar);
 });
 
+montarControlesChakras();
 atualizar();

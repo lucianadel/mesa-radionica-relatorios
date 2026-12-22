@@ -32,7 +32,7 @@
 
       <div class="grade-2">
         <div class="grupo">
-          <label for="mesa">Mesa Radiónica</label>
+          <label for="mesa">Mesa Radiônica</label>
           <select id="mesa">
             <option value="São Miguel Arcanjo">São Miguel Arcanjo</option>
             <option value="Ganesha">Ganesha</option>
@@ -71,7 +71,7 @@
       </div>
 
       <div class="grupo">
-        <label for="graficos">Gráficos Radiónicos e Justificativa</label>
+        <label for="graficos">Gráficos Radiônicos e Justificativa</label>
         <textarea id="graficos">Desimpregnador (limpeza profunda); Compensador André Philip (equilíbrio); Turbilhão (ativação).</textarea>
       </div>
 
@@ -97,9 +97,16 @@
       </div>
 
       <div class="grupo">
-        <label for="chakrasDados">Níveis dos Chakras após sessão (0–100)</label>
-        <input id="chakrasDados" type="text" value="Base:75, Sacral:80, Plexo:85, Cardíaco:90, Laríngeo:82, Frontal:86, Coronário:92" />
-        <small class="dica">Ordem: Base, Sacral, Plexo, Cardíaco, Laríngeo, Frontal, Coronário.</small>
+        <div class="chakras-header">
+          <label>Chakras trabalhados (0–100)</label>
+          <div class="chakras-acoes">
+            <button id="btnTodosChakras" class="btn-mini" type="button">Todos</button>
+            <button id="btnLimparChakras" class="btn-mini" type="button">Limpar</button>
+            <button id="btnZerarChakras" class="btn-mini" type="button">Zerar</button>
+          </div>
+        </div>
+        <div id="chakrasControles" class="chakras-controles"></div>
+        <small class="dica">Marque apenas os chakras deste consulente e ajuste de 0 a 100.</small>
       </div>
 
       <div class="grupo">
@@ -126,8 +133,8 @@
           <div class="identidade">
             <img id="outLogo" class="logo oculto" alt="Logo" />
             <div>
-              <div id="outMarca" class="marca-nome">Relatório de Mesa Radiónica</div>
-              <div class="marca-sub">Radiestesia &amp; Mesa Radiónica</div>
+              <div id="outMarca" class="marca-nome">Relatório de Mesa Radiônica</div>
+              <div class="marca-sub">Relatório de Mesa Radiônica</div>
             </div>
           </div>
           <div class="lado-direito">
@@ -153,14 +160,13 @@
         </section>
 
         <section class="bloco">
-          <h2>3. Gráficos Radiónicos Utilizados</h2>
+          <h2>3. Gráficos Radiônicos Utilizados</h2>
           <p id="outGraficos"></p>
         </section>
 
         <section class="bloco">
           <div class="cab-grafico">
             <h2>4. Leitura Energética (Antes × Depois)</h2>
-            <span id="outDelta" class="delta-pill">+46 pp</span>
           </div>
 
           <div class="cards-energia">
@@ -181,7 +187,7 @@
           </div>
         </section>
 
-        <section class="bloco">
+        <section id="blocoChakras" class="bloco">
           <h2>5. Mapa de Chakras (Pós-Sessão)</h2>
           <div class="grafico-box">
             <svg id="svgChakras" viewBox="0 0 680 196" width="680" height="196" role="img" aria-label="Gráfico de chakras"></svg>
@@ -207,5 +213,4 @@
   <script src="script.js"></script>
 </body>
 </html>
-
       

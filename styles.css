@@ -10,7 +10,7 @@
   --mesa: #2d5a88;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 @page {
   size: A4 portrait;
@@ -76,6 +76,80 @@ input, select, textarea {
 
 textarea { min-height: 60px; resize: vertical; }
 .dica { color: var(--muted); font-size: 0.72rem; display: block; margin-top: 3px; }
+
+/* Controles de chakras */
+.chakras-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.chakras-header label { margin-bottom: 0; }
+.chakras-acoes { display: flex; gap: 5px; }
+
+.btn-mini {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  border-radius: 7px;
+  background: var(--roxo-soft);
+  color: var(--roxo);
+}
+
+.chakras-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chakra-item {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 9px;
+  background: #fcfbfe;
+}
+
+.chakra-item.inativo {
+  opacity: 0.55;
+  background: #f4f2f8;
+}
+
+.chakra-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.chakra-check input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.chakra-valores {
+  display: grid;
+  grid-template-columns: 1fr 62px;
+  gap: 8px;
+  align-items: center;
+}
+
+.chakra-range {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--roxo);
+}
+
+.chakra-num {
+  padding: 5px 6px;
+  font-size: 0.82rem;
+  text-align: center;
+}
 
 .acoes {
   display: grid;
@@ -202,15 +276,6 @@ button {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
-}
-
-.delta-pill {
-  background: #e9f7ee;
-  color: #1f6b3a;
-  font-weight: 800;
-  font-size: 0.84rem;
-  padding: 4px 11px;
-  border-radius: 999px;
 }
 
 .cards-energia {
